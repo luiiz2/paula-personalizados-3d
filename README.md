@@ -3,17 +3,20 @@
 <div align="center">
 
 ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript_5.8-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript_6.0-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=FFD62E)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![GSAP](https://img.shields.io/badge/GSAP_3-88CE02?style=for-the-badge&logo=greensock&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![Oxlint](https://img.shields.io/badge/Oxlint-orange?style=for-the-badge)
-![GitHub Actions](https://img.shields.io/badge/CI-Passing-brightgreen?style=for-the-badge&logo=github-actions)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://paulapersonalizados3d.vercel.app)
+
+[![CI](https://github.com/luiiz2/paula-personalizados-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/luiiz2/paula-personalizados-3d/actions/workflows/ci.yml)
 
 <p align="center">
   <strong>Landing page comercial editorial de alta conversão para estúdio de arte e personalização 3D artesanal.</strong><br>
-  Transformando memórias, fotos e desenhos em peças físicas tridimensionais exclusivas feitas à mão.
+  Transformando memórias, fotos e desenhos em peças físicas tridimensionais exclusivas feitas à mão.<br>
+  <a href="https://paulapersonalizados3d.vercel.app"><strong>🌐 Acessar site no ar (paulapersonalizados3d.vercel.app)</strong></a>
 </p>
 
 [Visão Geral](#-visão-geral) •
@@ -81,7 +84,7 @@ A landing page foi estruturada em capítulos narrativos e visuais estratégicos:
 ### 2. Animações e Performance
 - Utilização do **GSAP (GreenSock)** com o hook oficial `@gsap/react` para orquestração precisa de timelines de entrada e microinterações.
 - Respeito integral à preferência do sistema por **movimento reduzido** (`prefers-reduced-motion`), desativando transições bruscas para usuários com sensibilidade visual sem ocultar conteúdos.
-- Ausência deliberada de bibliotecas pesadas de 3D ao vivo (como Three.js em tempo real para renderizações de catálogo), priorizando fotografias reais de alta resolução com carregamento inteligente (`priority` no Hero e `loading="lazy"` abaixo da dobra).
+- Catálogo de produtos baseado em fotografias reais de alta resolução com carregamento inteligente (`priority` no Hero e `loading="lazy"` abaixo da dobra), reservando WebGL/Three.js apenas para o shader ambiente `LiquidEther` no painel *Artisan Showcase*.
 
 ### 3. Física de Arrasto e Matemática de Loop Infinito
 - A translação dos cards opera em espaço de coordenadas relativas normalizadas:
@@ -100,7 +103,7 @@ A landing page foi estruturada em capítulos narrativos e visuais estratégicos:
 | Categoria | Tecnologia | Finalidade |
 |---|---|---|
 | **Core** | [React 19](https://react.dev/) | Biblioteca para construção de interfaces reativas e declarativas |
-| **Linguagem** | [TypeScript 5.8](https://www.typescriptlang.org/) | Tipagem estática rigorosa para prevenção de erros em tempo de compilação |
+| **Linguagem** | [TypeScript 6.0](https://www.typescriptlang.org/) | Tipagem estática rigorosa para prevenção de erros em tempo de compilação |
 | **Bundler & Dev Server** | [Vite 8](https://vite.dev/) | Build ultra-rápido com Rollup/Rolldown e Hot Module Replacement (HMR) |
 | **Estilização** | [Tailwind CSS 4](https://tailwindcss.com/) & Vanilla CSS | Design tokens, layouts responsivos e estilos modulares customizados |
 | **Animações** | [GSAP 3](https://gsap.com/) & `@gsap/react` | Orquestração de animações de entrada e física suave |
@@ -147,7 +150,7 @@ A landing page foi estruturada em capítulos narrativos e visuais estratégicos:
 | Comando | Descrição |
 |---|---|
 | `npm run dev` | Inicia o servidor local de desenvolvimento com HMR |
-| `npm test` | Executa todos os 42 testes automatizados via Vitest |
+| `npm test` | Executa todos os 50 testes automatizados via Vitest |
 | `npm run test:watch` | Executa os testes em modo interativo contínuo |
 | `npm run lint` | Executa a análise estática com Oxlint em todos os arquivos |
 | `npm run build` | Compila o TypeScript (`tsc -b`) e gera a pasta otimizada `dist/` |
@@ -170,7 +173,7 @@ No Windows, você pode utilizar o script de conveniência `project.cmd`:
 ## 📖 Guia de Manutenção
 
 ### 1. Como alterar os links externos (WhatsApp, Instagram, Shopee, Mercado Livre)
-Edite exclusivamente o arquivo [`src/data/links.ts`](file:///src/data/links.ts):
+Edite exclusivamente o arquivo [`src/data/links.ts`](src/data/links.ts):
 ```ts
 export const links = {
   whatsapp: 'https://wa.me/5511999999999?text=...',
@@ -182,8 +185,8 @@ export const links = {
 > *Nota: Caso um canal não esteja disponível, atribua uma string vazia `''`. A interface omitirá automaticamente o botão daquele canal sem quebrar o layout.*
 
 ### 2. Como adicionar ou substituir fotografias
-1. Adicione a imagem na pasta [`public/assets/`](file:///public/assets/) com nome em minúsculas (ex: `luminaria-casal-real.webp`).
-2. Atualize o registro correspondente em [`src/data/commercial.ts`](file:///src/data/commercial.ts) informando `src`, `alt` descritivo, dimensões e `objectPosition`.
+1. Adicione a imagem na pasta [`public/assets/`](public/assets/) com nome em minúsculas (ex: `luminaria-casal-real.webp`).
+2. Atualize o registro correspondente em [`src/data/commercial.ts`](src/data/commercial.ts) informando `src`, `alt` descritivo, dimensões e `objectPosition`.
 3. Valide o projeto executando `npm test` e `npm run build`.
 
 ---
@@ -232,7 +235,7 @@ paula-personalizados-3d/
 
 ## 🧪 Qualidade e Testes
 
-O projeto conta com **42 testes automatizados** distribuídos em 18 suítes com 100% de aprovação:
+O projeto conta com **50 testes automatizados** distribuídos em **19 suítes** com 100% de aprovação:
 
 - **Contratos de Acessibilidade**: Validação de foco no menu mobile, títulos semânticos (`h1`/`h2`), nomes acessíveis e atributos ARIA.
 - **Segurança de Links**: Validação de links externos com `target="_blank"` e `rel="noopener noreferrer"`.
