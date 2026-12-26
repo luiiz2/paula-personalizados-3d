@@ -25,11 +25,10 @@ export function ChannelGrid() {
     <section
       ref={sectionRef}
       id="canais"
-      className="channel-grid commercial-section py-12 px-4 flex justify-center items-center"
+      className="channel-grid commercial-section flex justify-center items-center"
       aria-labelledby="channels-title"
     >
-      {/* Novo Card CTA Escuro com Brilho Rosa exatamente como na imagem enviada */}
-      <div className="commercial-cta-card max-w-4xl w-full mx-auto text-center p-8 md:p-14 relative overflow-hidden">
+      <div className="commercial-cta-card max-w-4xl w-full mx-auto text-center p-7 md:p-12 relative overflow-hidden">
         <p className="commercial-cta-card__eyebrow">
           SEU PRÓXIMO PERSONALIZADO COMEÇA AQUI
         </p>
@@ -43,25 +42,26 @@ export function ChannelGrid() {
           Estamos no WhatsApp, Instagram, Shopee e Mercado Livre.
         </p>
 
-        <div className="commercial-cta-card__buttons mt-8 flex flex-wrap justify-center items-center gap-4">
+        <div className="commercial-cta-card__buttons mt-8">
           {commercialChannels
             .filter((channel) => hasLink(channel.key))
             .map((channel) => {
               const Icon = icons[channel.key];
+              const isPrimary = channel.key === 'whatsapp';
 
               return (
                 <ExternalLink
                   key={channel.key}
                   href={channel.href}
                   showIcon={false}
-                  className="cta-pill-button"
+                  className={isPrimary ? 'cta-pill-button cta-pill-button--primary' : 'cta-pill-button'}
                   aria-label={`Abrir ${channel.label}`}
                   data-reveal-channel
                 >
                   <Icon className="cta-pill-button__icon" aria-hidden="true" />
                   <span className="cta-pill-button__label">{channel.label}</span>
                   <span className="cta-pill-button__arrow" aria-hidden="true">
-                    →
+                    ↗
                   </span>
                 </ExternalLink>
               );
@@ -70,14 +70,14 @@ export function ChannelGrid() {
           <button
             type="button"
             onClick={() => setIsShareOpen(true)}
-            className="cta-pill-button cursor-pointer"
+            className="cta-pill-button cta-pill-button--secondary cursor-pointer"
             aria-label="Compartilhar o site"
             data-reveal-channel
           >
             <Share2 className="cta-pill-button__icon" aria-hidden="true" />
             <span className="cta-pill-button__label">Compartilhar</span>
             <span className="cta-pill-button__arrow" aria-hidden="true">
-              ↗
+              →
             </span>
           </button>
         </div>

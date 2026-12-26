@@ -4,9 +4,9 @@ import { hasLink } from '@/data/links';
 
 const footerNav = [
   { label: 'Início', href: '#hero' },
+  { label: 'Sobre', href: '#feito-a-mao' },
   { label: 'Como funciona', href: '#como-funciona' },
   { label: 'Categorias', href: '#categorias' },
-  { label: 'Sobre', href: '#sobre' },
 ] as const;
 
 export function Footer() {

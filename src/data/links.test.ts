@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WHATSAPP_MESSAGE, buildWhatsappUrl, links } from './links';
+import { WHATSAPP_MESSAGE, buildCategoryWhatsappUrl, buildWhatsappUrl, links } from './links';
 
 describe('commercial links', () => {
   it('builds a WhatsApp URL with the approved general message', () => {
@@ -11,5 +11,12 @@ describe('commercial links', () => {
     expect(url.pathname).toBe('/5583988513243');
     expect(url.searchParams.get('text')).toBe(approvedMessage);
     expect(links.whatsapp).toBe(url.toString());
+  });
+
+  it('builds a category-specific WhatsApp URL', () => {
+    const url = new URL(buildCategoryWhatsappUrl('Luminárias & Placas 3D'));
+    expect(url.origin).toBe('https://wa.me');
+    expect(url.pathname).toBe('/5583988513243');
+    expect(url.searchParams.get('text')).toContain('Luminárias & Placas 3D');
   });
 });

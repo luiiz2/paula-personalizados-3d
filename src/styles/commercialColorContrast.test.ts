@@ -58,4 +58,21 @@ describe('commercial CTA contrast', () => {
       4.5,
     );
   });
+
+  it.each([
+    '.commercial-button--primary',
+    '.commercial-storytelling__btn-primary',
+    '.transformation-cta-btn',
+    '.cta-pill-button--primary',
+  ])('%s keeps white CTA text at WCAG AA contrast', (selector) => {
+    const colors = colorsFor(selector);
+    const surfaces = colors.filter((hex) => hex.toLowerCase() !== '#ffffff');
+
+    expect(surfaces.length).toBeGreaterThanOrEqual(1);
+    for (const surface of surfaces) {
+      expect(contrastRatio('#ffffff', surface), `#ffffff on ${surface} (${selector})`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
 });

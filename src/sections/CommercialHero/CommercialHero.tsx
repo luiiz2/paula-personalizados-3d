@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, type PointerEvent as ReactPointerEvent } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { CommercialImage } from '@/components/ui/CommercialImage';
@@ -6,6 +6,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { heroAssets } from '@/data/commercial';
 import { hasLink, links } from '@/data/links';
 import { usePointerParallax } from '@/hooks/usePointerParallax';
+import { shouldEnhanceMotion } from '@/lib/motion';
 import { prefersReducedMotion } from '@/lib/utils';
 import { MessageCircle, ShoppingBag, Store, Mail, Share2, ChevronDown } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/CustomIcons';
@@ -15,21 +16,37 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function CommercialHero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const visualRef = usePointerParallax<HTMLDivElement>();
-  const [isSpinning, setIsSpinning] = useState(true);
-  const [isShareOpen, setIsShareOpen] = useState(false);
+export interface CommercialHeroProps {
+  introComplete?: boolean;
+  introLanding?: boolean;
+}
 
-  // Dispara a animação 3D ao carregar a página e encerra após 1.3s
+export function CommercialHero({
+  introComplete = true,
+  introLanding = true,
+}: CommercialHeroProps = {}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const heroViewportRef = useRef<HTMLDivElement>(null);
+  const logoDiscRef = useRef<HTMLButtonElement>(null);
+  const visualRef = usePointerParallax<HTMLDivElement>();
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const hadIntroRef = useRef(!introComplete);
+  const hasCascadedRef = useRef(false);
+
+  // Encerra a rotação 3D após 1.3s quando acionada pelo clique
   useEffect(() => {
     if (!isSpinning) return;
     const timer = setTimeout(() => setIsSpinning(false), 1300);
     return () => clearTimeout(timer);
   }, [isSpinning]);
 
-  // Ao clicar na logo, dispara novamente o giro 3D suave (uma rotação)
+  // Ao clicar na logo, limpa tilt do ponteiro e dispara o giro 3D suave (uma rotação)
   const handleLogoClick = () => {
+    if (logoDiscRef.current) {
+      gsap.killTweensOf(logoDiscRef.current);
+      gsap.set(logoDiscRef.current, { clearProps: 'transform' });
+    }
     setIsSpinning(false);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -38,79 +55,167 @@ export function CommercialHero() {
     });
   };
 
+  // Inclinação 3D escultural acompanhando o mouse no Hero
+  const handleHeroPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!introComplete || isSpinning || prefersReducedMotion()) return;
+    if (event.pointerType !== 'mouse') return;
+    const viewport = heroViewportRef.current;
+    const disc = logoDiscRef.current;
+    if (!viewport || !disc) return;
+
+    const rect = viewport.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    const clampedX = Math.max(-1, Math.min(1, nx));
+    const clampedY = Math.max(-1, Math.min(1, ny));
+
+    gsap.to(disc, {
+      rotateY: clampedX * 14,
+      rotateX: -clampedY * 10,
+      y: clampedY * -5,
+      duration: 0.45,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handleHeroPointerLeave = () => {
+    const disc = logoDiscRef.current;
+    if (!disc || isSpinning || prefersReducedMotion()) return;
+
+    gsap.to(disc, {
+      rotateY: 0,
+      rotateX: 0,
+      y: 0,
+      duration: 0.85,
+      ease: 'elastic.out(1, 0.7)',
+      overwrite: 'auto',
+    });
+  };
+
+  // Cascata coreografada dos controles do Hero no instante em que a cortina abre
+  useEffect(() => {
+    if (!hadIntroRef.current || !introLanding || hasCascadedRef.current) return;
+    if (prefersReducedMotion() || !heroViewportRef.current) return;
+    hasCascadedRef.current = true;
+
+    const ctx = gsap.context(() => {
+      const cascadeTl = gsap.timeline({
+        defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+      });
+
+      cascadeTl
+        .fromTo(
+          '.hero-nav-link, .hero-nav-divider',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.48, stagger: 0.03 },
+          0,
+        )
+        .fromTo(
+          '.channel-pill',
+          { y: 18, scale: 0.94, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.52,
+            stagger: { each: 0.05, from: 'center' },
+          },
+          0.12,
+        )
+        .fromTo(
+          '.hero-scroll-indicator, .hero-share-corner',
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.08 },
+          0.26,
+        );
+    }, heroViewportRef);
+
+    return () => ctx.revert();
+  }, [introLanding]);
+
+  // Respiração 3D orgânica contínua no mobile
+  useEffect(() => {
+    if (!introComplete || prefersReducedMotion()) return;
+
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!logoDiscRef.current || shouldEnhanceMotion({ finePointer, reducedMotion: false })) return;
+
+    const floatTween = gsap.to(logoDiscRef.current, {
+      y: -6,
+      rotateY: 4,
+      duration: 3.4,
+      ease: 'sine.inOut',
+      repeat: -1,
+      yoyo: true,
+    });
+
+    return () => {
+      floatTween.kill();
+    };
+  }, [introComplete]);
+
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
 
-      // 1. Logo hero entrance — refined fade + subtle scale
-      gsap.from('[data-hero-logo]', {
-        scale: 0.92,
-        opacity: 0,
-        duration: 1.2,
-        transformOrigin: '50% 50%',
-        ease: 'power2.out',
-      });
-
-      // 2. Storytelling Showcase entrance sequence on entering viewport
+      // Storytelling Showcase entrance sequence on entering viewport
       const storyTl = gsap.timeline({
-        defaults: { ease: 'power3.out' },
+        defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
         scrollTrigger: {
-          trigger: '[data-story-bg]',
-          start: 'top 85%',
+          trigger: '#storytelling',
+          start: 'top 95%',
+          fastScrollEnd: true,
           toggleActions: 'play none none none',
         },
       });
 
       storyTl
         .fromTo(
-          '[data-story-bg]',
-          { opacity: 0 },
-          { opacity: 1, duration: 1.1, ease: 'power2.out' }
-        )
-        .fromTo(
           '[data-story-eyebrow]',
-          { opacity: 0, y: 25 },
-          { opacity: 1, y: 0, duration: 0.8 },
-          '-=0.7'
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.45 },
+          0,
         )
         .fromTo(
           '[data-hero-line]',
-          { opacity: 0, y: 32 },
-          { opacity: 1, y: 0, duration: 0.9, stagger: 0.11 },
-          '-=0.5'
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.52, stagger: 0.06 },
+          0.04,
         )
         .fromTo(
           '[data-story-copy]',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.8 },
-          '-=0.4'
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.42 },
+          0.16,
         )
         .fromTo(
           '[data-story-actions]',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.8 },
-          '-=0.4'
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.42 },
+          0.22,
         )
         .fromTo(
           '[data-hero-char]',
-          { x: -70, y: 20, scale: 0.96, opacity: 0 },
-          { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.15 },
-          '-=0.7'
+          { x: -24, y: 10, scale: 0.98, opacity: 0 },
+          { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.6 },
+          0.08,
         )
         .fromTo(
           '[data-hero-luna]',
-          { y: -25, opacity: 0, rotation: 10 },
-          { y: 0, opacity: 1, rotation: 4, duration: 0.95 },
-          '-=0.9'
+          { y: -12, opacity: 0, rotation: 6 },
+          { y: 0, opacity: 1, rotation: 3, duration: 0.55 },
+          0.14,
         )
         .fromTo(
           '[data-hero-heart]',
-          { x: 50, scale: 0.96, opacity: 0, rotation: -6 },
-          { x: 0, scale: 1, opacity: 1, rotation: -2, duration: 1.05 },
-          '-=0.8'
+          { x: 22, scale: 0.98, opacity: 0, rotation: -4 },
+          { x: 0, scale: 1, opacity: 1, rotation: -2, duration: 0.55 },
+          0.2,
         );
 
       return () => {
+        storyTl.scrollTrigger?.kill();
         storyTl.kill();
       };
     },
@@ -124,10 +229,21 @@ export function CommercialHero() {
       className="commercial-hero commercial-hero--topographic relative overflow-hidden"
       aria-labelledby="commercial-hero-title"
     >
-      {/* 100svh Hero Header Stage — Fills exactly the first viewport */}
-      <div className="commercial-hero__viewport">
+      {/* Hero Header Stage */}
+      <div
+        ref={heroViewportRef}
+        className="commercial-hero__viewport"
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={handleHeroPointerLeave}
+      >
         {/* Top-Right Round Share Button */}
-        <div className="hero-share-corner">
+        <div
+          className={
+            introLanding
+              ? 'hero-share-corner hero-reveal-ready'
+              : 'hero-share-corner hero-reveal-waiting'
+          }
+        >
           <button
             type="button"
             onClick={() => setIsShareOpen(true)}
@@ -140,8 +256,12 @@ export function CommercialHero() {
         </div>
 
         {/* 3D Glowing Logo Showcase (PNG oficial) — Fills available vertical space */}
-        <div className="logo-3d-stage" data-hero-logo>
+        <div
+          className={introComplete ? 'logo-3d-stage' : 'logo-3d-stage logo-3d-stage--intro-hidden'}
+          data-hero-logo
+        >
           <button
+            ref={logoDiscRef}
             type="button"
             onClick={handleLogoClick}
             className={`logo-3d-disc ${isSpinning ? 'logo-3d-disc--spin' : ''}`}
@@ -152,13 +272,20 @@ export function CommercialHero() {
               alt=""
               role="presentation"
               aria-hidden="true"
+              data-hero-logo-img
               className="w-full h-full object-contain"
             />
           </button>
         </div>
 
         {/* Bottom cluster: Navigation Bar + Channel Pill Buttons */}
-        <div className="commercial-hero__controls w-full">
+        <div
+          className={
+            introLanding
+              ? 'commercial-hero__controls hero-reveal-ready w-full'
+              : 'commercial-hero__controls hero-reveal-waiting w-full'
+          }
+        >
           {/* Nav Links Bar under logo */}
           <nav
             className="hero-nav-bar"
@@ -222,12 +349,17 @@ export function CommercialHero() {
             </a>
           </div>
 
-          {/* Animated Scroll Indicator Arrow (Decorative visual indicator without touch interaction) */}
-          <div className="hero-scroll-indicator" data-hero-support aria-hidden="true">
-            <div className="hero-scroll-indicator__icon-wrap">
+          {/* Animated Scroll Indicator Link */}
+          <a
+            href="#storytelling"
+            className="hero-scroll-indicator"
+            data-hero-support
+            aria-label="Descer para conhecer nossas criações"
+          >
+            <span className="hero-scroll-indicator__icon-wrap" aria-hidden="true">
               <ChevronDown className="hero-scroll-indicator__arrow" />
-            </div>
-          </div>
+            </span>
+          </a>
         </div>
 
         <ShareModal isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
@@ -235,77 +367,11 @@ export function CommercialHero() {
 
       {/* Visual Storytelling & Editorial Brand Showcase Stage */}
       <div
+        id="storytelling"
         ref={visualRef}
-        className="commercial-storytelling w-full max-w-7xl mx-auto my-12 relative"
+        className="commercial-storytelling w-full relative"
         aria-label="Apresentação visual da arte personalizada 3D"
       >
-        {/* Delicate Handcrafted Background Curves & Botanicals (Outer edges only) */}
-        <div className="commercial-storytelling__bg-art" aria-hidden="true" data-story-bg>
-          <svg
-            className="commercial-storytelling__svg-decor"
-            viewBox="0 0 1440 900"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            {/* Top Left Delicate Organic Flow */}
-            <path
-              d="M-80,180 C180,90 320,280 480,190 C600,120 680,240 760,200"
-              stroke="rgba(235, 140, 165, 0.16)"
-              strokeWidth="1.5"
-              strokeDasharray="4 2"
-            />
-            <path
-              d="M-40,240 C220,160 360,340 540,270"
-              stroke="rgba(235, 140, 165, 0.12)"
-              strokeWidth="1.2"
-            />
-            {/* Top Right Delicate Organic Botanicals */}
-            <path
-              d="M1080,80 C1160,180 1320,120 1480,220"
-              stroke="rgba(235, 140, 165, 0.15)"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M1160,60 Q1240,140 1340,90 T1480,160"
-              stroke="rgba(235, 140, 165, 0.12)"
-              strokeWidth="1.2"
-              strokeDasharray="6 3"
-            />
-            {/* Bottom Right Soft Organic Flow */}
-            <path
-              d="M920,720 C1080,640 1260,780 1480,690"
-              stroke="rgba(235, 140, 165, 0.18)"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M980,780 C1140,710 1300,840 1480,760"
-              stroke="rgba(235, 140, 165, 0.12)"
-              strokeWidth="1.2"
-            />
-            {/* Bottom Left Subtle Root/Leaf Arc */}
-            <path
-              d="M-60,720 C120,680 240,790 420,750"
-              stroke="rgba(235, 140, 165, 0.14)"
-              strokeWidth="1.2"
-            />
-            {/* Abstract botanical leaf outline upper-left */}
-            <path
-              d="M80,120 C110,90 140,110 130,145 C120,180 85,170 80,120 Z"
-              stroke="rgba(235, 140, 165, 0.18)"
-              strokeWidth="1.2"
-              fill="rgba(255, 225, 232, 0.12)"
-            />
-            {/* Abstract botanical leaf outline lower-right */}
-            <path
-              d="M1360,740 C1390,710 1420,730 1410,765 C1400,800 1365,790 1360,740 Z"
-              stroke="rgba(235, 140, 165, 0.18)"
-              strokeWidth="1.2"
-              fill="rgba(255, 225, 232, 0.12)"
-            />
-          </svg>
-        </div>
-
         <div className="commercial-storytelling__composition">
           {/* Left Side: Large Dominant Main Character */}
           <div className="commercial-storytelling__side commercial-storytelling__side--left">

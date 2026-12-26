@@ -4,17 +4,25 @@
    Paula Personalizados 3D — Design Tokens (Tailwind v4 theme)
    ============================================================ */
 @theme {
-  /* Colors */
-  --color-cream: #f4ede6; /* fundo principal off-white quente */
-  --color-cream-light: #fffaf6;
-  --color-pink: #cc5270; /* rosa principal */
-  --color-pink-soft: #f2d4d8; /* rosa claro */
-  --color-wine: #973149;
-  --color-ink: #171313; /* preto */
-  --color-ink-panel: #111111;
+  /* Colors — Warm tinted neutrals + brand rose-wine (Impeccable system) */
+  --color-cream: #f6efe8; /* fundo principal off-white quente */
+  --color-cream-light: #fffbf8; /* porcelana quente */
+  --color-surface-blush: #f8efea; /* superfície editorial rosada sutil */
+  --color-pink: #a63156; /* rosa-vinho principal (WCAG AA >= 6:1 com branco) */
+  --color-pink-hover: #8f2748;
+  --color-pink-soft: #ebd4d9; /* rosa suave */
+  --color-wine: #7d223f;
+  --color-ink: #1b1416; /* tinta cacau escura */
+  --color-ink-panel: #171113; /* carvão-cacau quente */
+  --color-ink-elevated: #21181b;
   --color-ink-soft: #fff8f4;
-  --color-mute: #747474; /* cinza */
-  --color-white: #fffaf6;
+  --color-mute: #6b5b5f;
+  --color-white: #fffbf8;
+
+  /* Consistent corner radius scale */
+  --radius-control: 10px;
+  --radius-surface: 18px;
+  --radius-pill: 999px;
 
   /* Fonts */
   --font-sans: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
@@ -40,6 +48,13 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #a63156 #171113;
+  }
 }
 
 [id] {
@@ -150,22 +165,21 @@ img {
 }
 
 /* ============================================================
-   Scrollbar (discreet)
+   Scrollbar (discreet & harmonious across light/dark chapters)
    ============================================================ */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-cream);
+  background: #171113;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-pink-soft);
+  background: #a63156;
   border-radius: 99px;
-  border: 2px solid var(--color-cream);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-pink);
+  background: #c24269;
 }
 
 /* Hide scrollbar for horizontal swipe rails */

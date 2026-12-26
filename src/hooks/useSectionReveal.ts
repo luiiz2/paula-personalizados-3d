@@ -18,17 +18,18 @@ export function useSectionReveal<T extends HTMLElement>(
 
     const animation = gsap.fromTo(
       selector,
-      { y: 28, opacity: 0 },
+      { y: 18, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.6,
-        stagger: 0.08,
+        duration: 0.55,
+        stagger: 0.06,
         ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: ref.current,
-          start: 'top 85%',
+          start: 'top 92%',
+          fastScrollEnd: true,
           toggleActions: 'play none none none',
         },
       },

@@ -52,9 +52,11 @@ describe('CommercialHero', () => {
     expect(shareBtn).toBeInTheDocument();
   });
 
-  it('renders the decorative animated scroll down indicator', () => {
+  it('renders the interactive animated scroll down indicator pointing to storytelling', () => {
     const { container } = render(<CommercialHero />);
     const scrollIndicator = container.querySelector('.hero-scroll-indicator');
     expect(scrollIndicator).toBeInTheDocument();
+    expect(scrollIndicator).toHaveAttribute('href', '#storytelling');
+    expect(container.querySelector('#storytelling')).toBeInTheDocument();
   });
 });

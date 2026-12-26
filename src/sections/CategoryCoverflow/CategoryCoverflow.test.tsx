@@ -127,11 +127,33 @@ describe('CategoryCoverflow', () => {
     expect(firstCategory).toHaveAttribute('aria-current', 'true');
   });
 
-  it('renders all six category cards with consistent clean slide structure', () => {
-    render(<CategoryCoverflow />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(6);
+  it('renders all six category cards, prev/next controls, tablist arrow nav, and category WhatsApp CTAs', () => {
+    const { container } = render(<CategoryCoverflow />);
+    const slideButtons = container.querySelectorAll('.category-coverflow__slide');
+    expect(slideButtons).toHaveLength(6);
     expect(screen.getByRole('button', { name: 'Luminárias & Placas 3D' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chaveiros & Pets 3D' })).toBeInTheDocument();
+
+    const nextBtn = screen.getByRole('button', { name: 'Próxima categoria' });
+    const prevBtn = screen.getByRole('button', { name: 'Categoria anterior' });
+    fireEvent.click(nextBtn);
+    expect(screen.getByRole('button', { name: 'Do desenho para a vida em 3D' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    fireEvent.click(prevBtn);
+    expect(screen.getByRole('button', { name: 'Miniaturas da sua foto' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(6);
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+
+    const ctaLink = screen.getByRole('link', { name: /orçar miniaturas da sua foto no whatsapp/i });
+    expect(ctaLink).toHaveAttribute('href', expect.stringContaining('wa.me'));
+    expect(ctaLink).toHaveAttribute('href', expect.stringContaining('Miniaturas'));
   });
 });

@@ -107,7 +107,7 @@ export function ShareModal({
     >
       <div
         ref={modalRef}
-        className="share-modal-dialog relative w-full max-w-md rounded-3xl bg-white/95 p-6 md:p-8 shadow-2xl backdrop-blur-xl border border-[#f2d4d8] animate-in fade-in zoom-in-95 duration-200"
+        className="share-modal-dialog relative w-full max-w-md rounded-[18px] bg-[#fffbf8] p-6 md:p-7 shadow-2xl border border-[#ebd7da] text-left animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-modal-title"
@@ -117,22 +117,22 @@ export function ShareModal({
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="share-modal-close absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-rose-50 text-[#8e4a5d] hover:bg-rose-100 hover:text-[#4a383b] transition-colors focus-visible:outline-2 focus-visible:outline-[#cc5270]"
+          className="share-modal-close absolute top-4 right-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-[#8e4a5d] hover:bg-rose-100 hover:text-[#4a383b] transition-colors focus-visible:outline-2 focus-visible:outline-[#b83b60]"
           aria-label="Fechar janela de compartilhamento"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 pr-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-100/70 text-[#cc5270]">
+        <div className="flex items-start gap-3 pr-11">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100/80 text-[#b83b60]">
             <Share2 className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
-            <h2 id="share-modal-title" className="text-xl font-bold text-[#3d2729]">
+          <div className="min-w-0">
+            <h2 id="share-modal-title" className="text-xl leading-tight font-bold text-[#3d2729]">
               Compartilhar site
             </h2>
-            <p className="text-xs text-[#735158]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6b4c53]">
               Espalhe o encanto de eternizar histórias em 3D
             </p>
           </div>
@@ -149,17 +149,17 @@ export function ShareModal({
               type="text"
               readOnly
               value={shareUrl}
-              className="flex-1 bg-transparent px-3 py-1.5 text-xs text-[#4a383b] font-medium outline-none truncate"
+              className="flex-1 min-w-0 bg-transparent px-3 py-2 text-xs text-[#4a383b] font-medium outline-none truncate"
               onClick={(e) => (e.target as HTMLInputElement).select()}
             />
             <button
               type="button"
               onClick={handleCopyLink}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+              className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-4 py-2 text-xs font-bold transition-all ${
                 copied
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-[#cc5270] hover:bg-[#b84360] text-white shadow-sm'
-              } focus-visible:outline-2 focus-visible:outline-[#cc5270]`}
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-[#a63156] hover:bg-[#8f2748] text-white'
+              } focus-visible:outline-2 focus-visible:outline-[#a63156]`}
               aria-live="polite"
             >
               {copied ? (
@@ -182,51 +182,52 @@ export function ShareModal({
           <p className="text-xs font-semibold text-[#5a3a41] mb-3">
             Compartilhar diretamente
           </p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             {/* WhatsApp */}
             <ExternalLink
               href={whatsappShareUrl}
               showIcon={false}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#f0faf3] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#c4ebd1] text-[#1e7e34] focus-visible:outline-2 focus-visible:outline-[#25d366]"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#f0faf3] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#c4ebd1] text-[#1e7e34] focus-visible:outline-2 focus-visible:outline-[#1e7e34]"
               aria-label="Compartilhar no WhatsApp"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25d366] text-white shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e7e34] text-white shadow-sm">
                 <MessageCircle className="h-5 w-5 fill-current" aria-hidden="true" />
               </div>
-              <span className="text-xs font-bold text-[#1e5a32]">WhatsApp</span>
+              <span className="text-xs font-bold text-[#19532b]">WhatsApp</span>
             </ExternalLink>
 
             {/* Telegram */}
             <ExternalLink
               href={telegramShareUrl}
               showIcon={false}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#f0f7fc] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#c8e2f7] text-[#0088cc] focus-visible:outline-2 focus-visible:outline-[#0088cc]"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#f0f7fc] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#c8e2f7] text-[#0077b5] focus-visible:outline-2 focus-visible:outline-[#0077b5]"
               aria-label="Compartilhar no Telegram"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0088cc] text-white shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0077b5] text-white shadow-sm">
                 <TelegramIcon className="h-5 w-5" aria-hidden="true" />
               </div>
-              <span className="text-xs font-bold text-[#145a85]">Telegram</span>
+              <span className="text-xs font-bold text-[#145075]">Telegram</span>
             </ExternalLink>
 
-            {/* Instagram */}
+            {/* Instagram (copia o link automaticamente para colar no Story/Direct) */}
             <ExternalLink
               href={instagramProfileUrl}
               showIcon={false}
               onClick={handleInstagramClick}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#fff2f5] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#fcd5df] text-[#e1306c] focus-visible:outline-2 focus-visible:outline-[#e1306c]"
-              aria-label="Compartilhar no Instagram"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#fff2f5] p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md border border-[#fcd5df] text-[#c7285e] focus-visible:outline-2 focus-visible:outline-[#c7285e]"
+              aria-label="Compartilhar no Instagram (copia o link e abre o perfil)"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-sm">
                 <InstagramIcon className="h-5 w-5" aria-hidden="true" />
               </div>
               <span className="text-xs font-bold text-[#8c234a]">Instagram</span>
+              <span className="text-[10px] leading-tight font-medium text-[#8c435a]">Copia o link</span>
             </ExternalLink>
           </div>
 
           {instagramFeedback && (
-            <p className="mt-2 text-center text-xs font-medium text-[#b84360] animate-in fade-in duration-150" aria-live="polite">
-              ✨ Link copiado! Cole no seu Story, Direct ou Bio do Instagram.
+            <p className="mt-2.5 text-center text-xs font-medium text-[#8f2748] animate-in fade-in duration-150" aria-live="polite">
+              Link copiado! Cole no seu Story, Direct ou Bio do Instagram.
             </p>
           )}
         </div>

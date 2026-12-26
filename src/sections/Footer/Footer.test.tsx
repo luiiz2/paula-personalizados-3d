@@ -8,6 +8,7 @@ describe('Footer', () => {
 
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Navegação do rodapé' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sobre' })).toHaveAttribute('href', '#feito-a-mao');
     expect(container.querySelector('a[href=""]')).not.toBeInTheDocument();
 
     const channelLinks = within(screen.getByLabelText('Canais comerciais')).getAllByRole('link');

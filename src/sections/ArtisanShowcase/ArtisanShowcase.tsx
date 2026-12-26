@@ -36,7 +36,7 @@ export function ArtisanShowcase() {
             scrollTrigger: {
               trigger: sectionRef.current,
               start: 'top top',
-              end: '+=25%',
+              end: '+=14%',
               pin: '[data-artisan-stage]',
               pinSpacing: true,
               scrub: 0.3,
@@ -46,27 +46,43 @@ export function ArtisanShowcase() {
           timeline
             .fromTo(
               '[data-artisan-product]:first-child',
-              { rotateY: -20, y: 20, scale: 0.96 },
+              { rotateY: -14, y: 16, scale: 0.97 },
               { rotateY: 0, y: 0, scale: 1, ease: 'none' },
               0,
             )
             .fromTo(
               '[data-artisan-product]:last-child',
-              { rotateY: 20, y: 20, scale: 0.96 },
+              { rotateY: 14, y: 16, scale: 0.97 },
               { rotateY: 0, y: 0, scale: 1, ease: 'none' },
               0,
-            )
-            .from(
-              '[data-artisan-proof]',
-              { y: 18, opacity: 0, stagger: 0.08, ease: 'power2.out' },
-              0.25,
             );
+
+          const proofReveal = gsap.fromTo(
+            '[data-artisan-proof]',
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              stagger: 0.06,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: 'top 85%',
+                fastScrollEnd: true,
+                toggleActions: 'play none none none',
+              },
+            },
+          );
 
           const scrollTrigger = timeline.scrollTrigger;
 
           return () => {
             scrollTrigger?.kill();
             timeline.kill();
+            proofReveal.scrollTrigger?.kill();
+            proofReveal.kill();
           };
         },
       );
@@ -83,17 +99,20 @@ export function ArtisanShowcase() {
       className="artisan-showcase editorial-panel editorial-panel--ink relative overflow-hidden"
       aria-labelledby="artisan-title"
     >
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden"
+        style={{ zIndex: 0, opacity: 0.78 }}
+      >
         <LiquidEther
-          mouseForce={20}
-          cursorSize={100}
+          mouseForce={18}
+          cursorSize={95}
           isViscous={false}
           viscous={30}
           iterationsPoisson={14}
-          colors={['#b100f6', '#ff00b2', '#f900e7']}
+          colors={['#4a1628', '#8f294b', '#d47c96']}
           autoDemo
-          autoSpeed={0.1}
-          autoIntensity={2.5}
+          autoSpeed={0.08}
+          autoIntensity={1.65}
           isBounce={false}
           resolution={0.4}
         />

@@ -19,115 +19,79 @@ export function TransformationStory() {
     () => {
       if (prefersReducedMotion() || !sectionRef.current) return;
 
-      const tl = gsap.timeline({
+      const copyTl = gsap.timeline({
+        defaults: { clearProps: 'transform,opacity' },
         scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 75%',
+          trigger: leftCopyRef.current ?? sectionRef.current,
+          start: 'top 96%',
+          fastScrollEnd: true,
           toggleActions: 'play none none none',
         },
       });
 
-      // 1. Eyebrow entrance
-      tl.fromTo(
-        '[data-transform-eyebrow]',
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
-      );
+      copyTl
+        .fromTo(
+          '[data-transform-eyebrow]',
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' },
+        )
+        .fromTo(
+          '[data-text-mask-line]',
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.04,
+            ease: 'power3.out',
+          },
+          0.04,
+        )
+        .fromTo(
+          '[data-transform-rule]',
+          { scaleX: 0, transformOrigin: 'left center' },
+          { scaleX: 1, duration: 0.38, ease: 'power2.out' },
+          0.1,
+        )
+        .fromTo(
+          '[data-transform-cta]',
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.38, ease: 'power2.out' },
+          0.16,
+        );
 
-      // 2. Text Masking Reveal: Title & description lines slide up through mask
-      tl.fromTo(
-        '[data-text-mask-line]',
-        { yPercent: 110, rotateZ: 1.2, opacity: 0 },
-        {
-          yPercent: 0,
-          rotateZ: 0,
-          opacity: 1,
-          duration: 0.95,
-          stagger: 0.08,
-          ease: 'power3.out',
-        },
-        '-=0.3',
-      );
+      const stageTweens: gsap.core.Tween[] = [];
+      const stages = gsap.utils.toArray<HTMLElement>('[data-transform-stage]', sectionRef.current);
+      stages.forEach((stage, index) => {
+        const tween = gsap.fromTo(
+          stage,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            delay: window.innerWidth >= 992 ? index * 0.08 : 0,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 96%',
+              fastScrollEnd: true,
+              toggleActions: 'play none none none',
+            },
+          },
+        );
+        stageTweens.push(tween);
+      });
 
-      // 3. Heart divider mask animation
-      tl.fromTo(
-        '[data-heart-line]',
-        { scaleX: 0, transformOrigin: 'center center' },
-        { scaleX: 1, duration: 0.6, ease: 'power2.out' },
-        '-=0.7',
-      );
-      tl.fromTo(
-        '[data-heart-symbol]',
-        { scale: 0, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.8)' },
-        '-=0.6',
-      );
-
-      // 4. CTA button entrance
-      tl.fromTo(
-        '[data-transform-cta]',
-        { y: 20, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.4)' },
-        '-=0.4',
-      );
-
-      // 5. Stage 1 entrance
-      tl.fromTo(
-        '[data-transform-stage="1"]',
-        { y: 32, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.7,
-          ease: 'power2.out',
-        },
-        '-=0.5',
-      );
-
-      // 6. Arrow 1 entrance
-      tl.fromTo(
-        '[data-transform-arrow="1"]',
-        { opacity: 0, scaleX: 0.8 },
-        { opacity: 1, scaleX: 1, duration: 0.5, ease: 'power2.out' },
-        '-=0.3',
-      );
-
-      // 7. Stage 2 (Holographic transformation) entrance
-      tl.fromTo(
-        '[data-transform-stage="2"]',
-        { y: 32, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.7,
-          ease: 'power2.out',
-        },
-        '-=0.3',
-      );
-
-      // 8. Arrow 2 entrance
-      tl.fromTo(
-        '[data-transform-arrow="2"]',
-        { opacity: 0, scaleX: 0.8 },
-        { opacity: 1, scaleX: 1, duration: 0.5, ease: 'power2.out' },
-        '-=0.3',
-      );
-
-      // 9. Stage 3 (Finished 3D Piece) entrance
-      tl.fromTo(
-        '[data-transform-stage="3"]',
-        { y: 32, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.7,
-          ease: 'power2.out',
-        },
-        '-=0.3',
-      );
+      return () => {
+        copyTl.scrollTrigger?.kill();
+        copyTl.kill();
+        stageTweens.forEach((tween) => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        });
+      };
     },
     { scope: sectionRef },
   );
@@ -141,13 +105,10 @@ export function TransformationStory() {
     >
       <div className="transformation-story__container">
         <div className="transformation-story__panel" data-transform-showcase>
-          {/* Subtle Ambient Decorative Glow */}
-          <div className="transformation-story__ambient-glow" aria-hidden="true" />
-
           {/* LEFT SIDE — Copy / CTA */}
           <div ref={leftCopyRef} className="transformation-story__copy">
             <p className="commercial-eyebrow" data-transform-eyebrow>
-              <span className="transformation-story__sparkle" aria-hidden="true">✦</span> 01 · DA IDEIA À PEÇA
+              Da ideia à peça
             </p>
 
             <h2
@@ -167,11 +128,7 @@ export function TransformationStory() {
               </span>
             </h2>
 
-            <div className="transformation-story__heart-divider" data-transform-heart aria-hidden="true">
-              <span className="heart-line" data-heart-line />
-              <span className="heart-symbol" data-heart-symbol>♡</span>
-              <span className="heart-line" data-heart-line />
-            </div>
+            <div className="transformation-story__rule" data-transform-rule aria-hidden="true" />
 
             <p className="transformation-story__description" data-transform-desc>
               <span className="text-mask-wrapper">
@@ -186,7 +143,7 @@ export function TransformationStory() {
               </span>
               <span className="text-mask-wrapper">
                 <span className="text-mask-inner" data-text-mask-line>
-                  <strong className="font-semibold text-[#a83d5f]">especialmente para você.</strong>
+                  <strong className="font-semibold text-[#8f2748]">especialmente para você.</strong>
                 </span>
               </span>
             </p>
@@ -213,7 +170,7 @@ export function TransformationStory() {
             )}
           </div>
 
-          {/* RIGHT SIDE — Three-Step Transformation Flow */}
+          {/* RIGHT SIDE — Three-Step Atelier Transformation Flow */}
           <div ref={visualTrackRef} className="transformation-story__flow" data-transform-stage-track>
             {/* STEP 1: SUA FOTO */}
             <div
@@ -222,22 +179,17 @@ export function TransformationStory() {
               data-transform-stage-root
             >
               <div className="transformation-step__media-stage">
-                <div className="transformation-step__photo-frame">
+                <div className="transformation-step__frame transformation-step__frame--photo">
                   <CommercialImage
                     asset={transformationStory.source}
                     sizes="(max-width: 767px) 78vw, 22vw"
                     className="transformation-step__photo-img"
                   />
-                  <div className="transformation-step__frame-shine" aria-hidden="true" />
-                </div>
-                <div className="transformation-step__sparkle-accents" aria-hidden="true">
-                  <span className="sparkle sparkle--1">✦</span>
-                  <span className="sparkle sparkle--2">✨</span>
                 </div>
               </div>
 
               <div className="transformation-step__info">
-                <div className="transformation-step__badge">1</div>
+                <span className="transformation-step__index" aria-hidden="true">01</span>
                 <h3 className="transformation-step__label">SUA FOTO</h3>
                 <p className="transformation-step__desc">
                   Você nos envia a foto de referência.
@@ -247,64 +199,36 @@ export function TransformationStory() {
 
             {/* CONNECTING ARROW 1 -> 2 */}
             <div className="transformation-flow-arrow" data-transform-arrow="1" aria-hidden="true">
-              <svg viewBox="0 0 70 30" fill="none" xmlns="http://www.w3.org/2000/svg" className="flow-arrow-svg">
+              <svg viewBox="0 0 36 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="flow-arrow-svg">
                 <path
-                  d="M 5 20 Q 35 4, 62 16"
-                  stroke="url(#arrowGradPinkGold)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeDasharray="4 2.5"
-                />
-                <path
-                  d="M 55 9 L 64 16 L 56 23"
-                  stroke="url(#arrowGradPinkGold)"
-                  strokeWidth="2.2"
+                  d="M2 8H33M27 2.5L33.5 8L27 13.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <defs>
-                  <linearGradient id="arrowGradPinkGold" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#e898ab" />
-                    <stop offset="100%" stopColor="#d9658b" />
-                  </linearGradient>
-                </defs>
               </svg>
             </div>
 
             {/* STEP 2: TRANSFORMAÇÃO */}
             <div
-              className="transformation-step transformation-step--holo"
+              className="transformation-step transformation-step--process"
               data-transform-stage="2"
               data-transform-stage-root
             >
               <div className="transformation-step__media-stage">
-                <div className="transformation-step__holo-stage">
-                  {/* Holographic Wireframe Aura & Silhouette */}
-                  <div className="holo-backdrop-aura" aria-hidden="true" />
-                  <div className="holo-grid-lines" aria-hidden="true" />
-                  <div className="holo-scan-beam" aria-hidden="true" />
-
-                  {/* Figure with holographic filter */}
-                  <div className="holo-figure-wrap">
-                    <CommercialImage
-                      asset={transformationStory.process}
-                      decorative
-                      sizes="(max-width: 767px) 78vw, 22vw"
-                      className="holo-figure-img"
-                    />
-                  </div>
-
-                  {/* Concentric Holographic Base Rings */}
-                  <div className="holo-base-rings" aria-hidden="true">
-                    <div className="holo-ring holo-ring--outer" />
-                    <div className="holo-ring holo-ring--middle" />
-                    <div className="holo-ring holo-ring--inner" />
-                  </div>
+                <div className="transformation-step__frame transformation-step__frame--process">
+                  <CommercialImage
+                    asset={transformationStory.process}
+                    decorative
+                    sizes="(max-width: 767px) 78vw, 22vw"
+                    className="transformation-step__process-img"
+                  />
                 </div>
               </div>
 
               <div className="transformation-step__info">
-                <div className="transformation-step__badge">2</div>
+                <span className="transformation-step__index" aria-hidden="true">02</span>
                 <h3 className="transformation-step__label">TRANSFORMAÇÃO</h3>
                 <p className="transformation-step__desc">
                   Nossos artistas capturam cada detalhe e transformam em um modelo 3D único.
@@ -314,27 +238,14 @@ export function TransformationStory() {
 
             {/* CONNECTING ARROW 2 -> 3 */}
             <div className="transformation-flow-arrow" data-transform-arrow="2" aria-hidden="true">
-              <svg viewBox="0 0 70 30" fill="none" xmlns="http://www.w3.org/2000/svg" className="flow-arrow-svg">
+              <svg viewBox="0 0 36 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="flow-arrow-svg">
                 <path
-                  d="M 5 20 Q 35 4, 62 16"
-                  stroke="url(#arrowGradPinkGold2)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeDasharray="4 2.5"
-                />
-                <path
-                  d="M 55 9 L 64 16 L 56 23"
-                  stroke="url(#arrowGradPinkGold2)"
-                  strokeWidth="2.2"
+                  d="M2 8H33M27 2.5L33.5 8L27 13.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <defs>
-                  <linearGradient id="arrowGradPinkGold2" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#e898ab" />
-                    <stop offset="100%" stopColor="#d9658b" />
-                  </linearGradient>
-                </defs>
               </svg>
             </div>
 
@@ -345,21 +256,17 @@ export function TransformationStory() {
               data-transform-stage-root
             >
               <div className="transformation-step__media-stage">
-                <div className="transformation-step__result-stage">
-                  <div className="result-backdrop-glow" aria-hidden="true" />
+                <div className="transformation-step__frame transformation-step__frame--result">
                   <CommercialImage
                     asset={transformationStory.result}
                     sizes="(max-width: 767px) 78vw, 22vw"
                     className="transformation-step__result-img"
                   />
-                  <div className="result-pedestal-plaque" aria-hidden="true">
-                    <span>Feita para você ♡</span>
-                  </div>
                 </div>
               </div>
 
               <div className="transformation-step__info">
-                <div className="transformation-step__badge">3</div>
+                <span className="transformation-step__index" aria-hidden="true">03</span>
                 <h3 className="transformation-step__label">SUA PEÇA 3D</h3>
                 <p className="transformation-step__desc">
                   Uma lembrança exclusiva, feita com carinho para durar para sempre.
