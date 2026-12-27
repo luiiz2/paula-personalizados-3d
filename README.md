@@ -20,6 +20,7 @@
 </p>
 
 [Visão Geral](#-visão-geral) •
+[Prévia Visual](#prévia-visual) •
 [O Que Foi Feito](#-o-que-foi-feito) •
 [Como Foi Feito](#-como-foi-feito) •
 [Tecnologias Utilizadas](#-tecnologias-utilizadas) •
@@ -37,6 +38,22 @@
 O projeto **Paula Personalizados 3D** é uma aplicação web estática de alto padrão visual, focada em performance, conversão comercial e experiência do usuário. Apresenta o processo artesanal de transformação de fotos 2D em esculturas, luminárias, miniaturas e chaveiros 3D colecionáveis.
 
 A plataforma foi desenvolvida com arquitetura modular, tipagem estrita de ponta a ponta, animações fluidas via hardware acceleration e conformidade com diretrizes de acessibilidade (WCAG AA).
+
+---
+
+## Prévia Visual
+
+Capturas reais da aplicação publicada em [paulapersonalizados3d.vercel.app](https://paulapersonalizados3d.vercel.app) (`1440×900`):
+
+![Hero e Palco 3D — Paula Personalizados 3D](docs/images/01_hero.png)
+
+| Artisan Showcase — Painel Carvão | Jornada da Arte — Da Foto para o 3D |
+| :---: | :---: |
+| ![Artisan Showcase — Painel Carvão](docs/images/02_artisan_showcase.png) | ![Jornada da Arte — Da Foto para o 3D](docs/images/03_transformation_story.png) |
+
+| Carrossel Infinito de Categorias | Canais Comerciais e Rodapé |
+| :---: | :---: |
+| ![Carrossel Infinito de Categorias](docs/images/04_category_coverflow.png) | ![Canais Comerciais e Rodapé](docs/images/05_channels_footer.png) |
 
 ---
 
@@ -198,6 +215,8 @@ paula-personalizados-3d/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                 # Pipeline automatizada de CI
+├── docs/
+│   └── images/                    # Capturas de tela do site para documentação no GitHub
 ├── public/
 │   └── assets/                    # Assets públicos estáticos (imagens reais, fotos e logotipos)
 ├── src/
